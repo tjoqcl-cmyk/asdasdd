@@ -1,4 +1,4 @@
-﻿buildscript {
+buildscript {
     repositories {
         mavenCentral()
         maven { url = "https://minecraftforge.net" }
@@ -10,11 +10,12 @@
         classpath 'com.github.jengelman.gradle.plugins:shadow:2.0.4'
     }
 }
+
 apply plugin: 'net.minecraftforge.gradle.forge'
 apply plugin: 'org.spongepowered.mixin'
 apply plugin: 'com.github.johnrengelman.shadow'
 
-version = "1.0.0"
+version = "1.2.0"
 group = "com.nethitreg.mod"
 archivesBaseName = "NetHitReg-1.8.9"
 sourceCompatibility = targetCompatibility = 1.8
@@ -24,12 +25,19 @@ minecraft {
     version = "1.8.9-11.15.1.2318-1.8.9"
     runDir = "run"
     mappings = "stable_22"
+    makeObfSourceJar = false
 }
+
 repositories {
     mavenCentral()
     maven { url = "https://spongepowered.org" }
 }
-configurations { shade; compile.extendsFrom(shade) }
+
+configurations {
+    shade
+    compile.extendsFrom(shade)
+}
+
 dependencies {
     shade('io.netty:netty-handler-proxy:4.0.23.Final') { transitive = false }
     shade('org.spongepowered:mixin:0.7.11-SNAPSHOT') {
@@ -39,10 +47,26 @@ dependencies {
         exclude module: 'commons-io'
     }
 }
-mixin { defaultObfuscationEnv searge; add sourceSets.main, "mixins.nethitreg.refmap.json" }
-shadowJar { configurations = [project.configurations.shade]; classifier = ''; exclude 'META-INF/versions/**' }
-reobf { shadowJar { mappingType = 'SEARGE' } }
+
+mixin {
+    defaultObfuscationEnv searge
+    add sourceSets.main, "mixins.nethitreg.refmap.json"
+}
+
+shadowJar {
+    configurations = [project.configurations.shade]
+    classifier = ''
+    exclude 'META-INF/versions/**'
+}
+
+reobf {
+    shadowJar {
+        mappingType = 'SEARGE'
+    }
+}
+
 tasks.build.dependsOn reobfShadowJar
+
 jar {
     manifest.attributes(
         'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker',
